@@ -187,6 +187,9 @@ class WebhookChannelTest extends TestCase implements HeadlessInterface, HookInte
       'zero address' => ['http://0.0.0.0/x'],
       'ipv4-mapped loopback' => ['http://[::ffff:127.0.0.1]/x'],
       'ipv4-mapped metadata' => ['http://[::ffff:169.254.169.254]/x'],
+      'ipv4-mapped loopback, hex' => ['http://[::ffff:7f00:1]/x'],
+      'ipv4-mapped metadata, hex' => ['http://[::ffff:a9fe:a9fe]/x'],
+      'ipv4-mapped private, expanded hex' => ['http://[0:0:0:0:0:ffff:a00:1]/x'],
       'ipv6 unique local' => ['http://[fd12:3456::1]/x'],
       'ipv6 link-local' => ['http://[fe80::1]/x'],
       'ipv6 link-local upper end' => ['http://[febf::1]/x'],
@@ -198,6 +201,12 @@ class WebhookChannelTest extends TestCase implements HeadlessInterface, HookInte
   public function testGuardRejectsLiteralPrivateAndReservedIps(string $url): void {
     $this->expectException(\CRM_Core_Exception::class);
     WebhookUrlGuard::assert($url);
+  }
+
+  public function testPublicAddressesAreNotBlockedInAnyNotation(): void {
+    foreach (['8.8.8.8', '::ffff:8.8.8.8', '::ffff:808:808', '2001:4860:4860::8888'] as $ip) {
+      $this->assertFalse(BlockedAddress::is($ip), $ip);
+    }
   }
 
   public function testGuardRejectsNonHttpScheme(): void {

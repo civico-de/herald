@@ -16,14 +16,19 @@ final class BlockedAddress {
   private const RANGES = ['0.0.0.0/8', '169.254.0.0/16', '::/128', '::1/128', 'fc00::/7', 'fe80::/10'];
 
   public static function is(string $ip): bool {
-    // An IPv4-mapped IPv6 address is checked as the IPv4 address it carries.
-    if (stripos($ip, '::ffff:') === 0 && substr_count($ip, '.') === 3) {
-      $ip = substr($ip, (int) strrpos($ip, ':') + 1);
+    if (filter_var($ip, FILTER_VALIDATE_IP) === FALSE) {
+      return TRUE;
+    }
+    $packed = (string) inet_pton($ip);
+    // An IPv4-mapped IPv6 address, in any notation, is checked as the IPv4
+    // address it carries; PHP 8.2's filter_var passes the hex form.
+    if (strlen($packed) === 16 && str_starts_with($packed, str_repeat("\0", 10) . "\xff\xff")) {
+      $packed = substr($packed, 12);
+      $ip = (string) inet_ntop($packed);
     }
     if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === FALSE) {
       return TRUE;
     }
-    $packed = (string) inet_pton($ip);
     foreach (self::RANGES as $range) {
       [$network, $bits] = explode('/', $range);
       if (self::prefix($packed, (int) $bits) === self::prefix((string) inet_pton($network), (int) $bits)) {
