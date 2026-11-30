@@ -1,0 +1,38 @@
+# Mail sink, phpMyAdmin and headless Chrome for the dev stack, which includes
+# this file. civikitchen manages it (ckinit --update), so every repo runs the
+# same sidecar versions; repo-specific services stay in docker-compose.yml.
+# ckup's proxy routes mail.<name>.localhost and pma.<name>.localhost.
+
+services:
+  maildev:
+    image: maildev/maildev:2.2.1
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME}-mail.rule=Host(`mail.${COMPOSE_PROJECT_NAME}.localhost`)
+      - traefik.http.services.${COMPOSE_PROJECT_NAME}-mail.loadbalancer.server.port=1080
+      - civikitchen.url=http://mail.${COMPOSE_PROJECT_NAME}.localhost
+
+  # Opt-in: COMPOSE_PROFILES=pma in .docker/.env (ckup keeps it), or
+  # docker compose --profile pma up -d.
+  phpmyadmin:
+    profiles: [pma]
+    image: phpmyadmin/phpmyadmin:5.2.3
+    depends_on:
+      - db
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME}-pma.rule=Host(`pma.${COMPOSE_PROJECT_NAME}.localhost`)
+      - traefik.http.services.${COMPOSE_PROJECT_NAME}-pma.loadbalancer.server.port=80
+      - civikitchen.url=http://pma.${COMPOSE_PROJECT_NAME}.localhost
+    environment:
+      PMA_HOST: db
+
+  # Headless Chrome for Civi\Test\MinkBase, opt-in (--profile browser), in the
+  # app's network so MinkBase reaches it at localhost:9222.
+  browser:
+    profiles: [browser]
+    image: chromedp/headless-shell:158.0.8127.18
+    network_mode: service:app
+    # With the default 64 MB /dev/shm Chrome drops script loads
+    # (net::ERR_INSUFFICIENT_RESOURCES).
+    shm_size: 2gb

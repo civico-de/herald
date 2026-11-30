@@ -24,14 +24,22 @@ ck_published_url() { # ck_published_url <service> <port> — host URL of a publi
     | sed -n 's/^.*:\([1-9][0-9]*\)$/http:\/\/localhost:\1/p') || true
 }
 
-# The site and maildev as the host reaches them: their published ports. Empty
-# while the stack is down; BASE_URL and MAILDEV_URL override them.
+ck_routed_url() { # ck_routed_url <service> — URL the proxy routes to a service (its civikitchen.url label), empty if none
+  (cd "$COMPOSE_DIR" 2>/dev/null && docker compose ps --format '{{.Label "civikitchen.url"}}' "$1" </dev/null 2>/dev/null \
+    | sed -n '/^http/p') || true
+}
+
+# The site and maildev as the host reaches them: a published port, else the
+# name the proxy routes. Empty while the stack is down; BASE_URL and
+# MAILDEV_URL override them.
 if [ "${CK_IN_IMAGE:-}" = 1 ]; then
   BASE_URL="${BASE_URL:-${CIVIKITCHEN_SITE_URL:-http://localhost:8080}}"
   MAILDEV_URL="${MAILDEV_URL:-http://localhost:1080}"
 else
   BASE_URL="${BASE_URL:-$(ck_published_url app 80)}"
+  BASE_URL="${BASE_URL:-$(ck_routed_url app)}"
   MAILDEV_URL="${MAILDEV_URL:-$(ck_published_url maildev 1080)}"
+  MAILDEV_URL="${MAILDEV_URL:-$(ck_routed_url maildev)}"
 fi
 
 PASS=0

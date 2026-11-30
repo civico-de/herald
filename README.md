@@ -99,7 +99,7 @@ The dev stack and every CI gate run in the [civikitchen](https://github.com/civi
 
 ```bash
 cd .docker
-docker compose up -d     # CiviCRM on http://localhost:8080, admin/admin
+docker compose up -d     # CiviCRM on http://herald.localhost, admin/admin
 docker compose exec -w /var/www/html/ext/herald app ck ci        # every CI gate
 docker compose exec -w /var/www/html/ext/herald app ckphpunit    # the test suite alone
 ```

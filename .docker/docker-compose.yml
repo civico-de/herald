@@ -2,13 +2,14 @@
 # + phpMyAdmin.
 #
 # Usage:
-#   /path/to/civikitchen/scaffold/ckup     # composer install, free host ports, `up -d`
-#   cd .docker && docker compose up -d     # default ports below; no composer install
+#   /path/to/civikitchen/scaffold/ckup     # composer install, the proxy, `up -d`
+#   cd .docker && docker compose up -d     # no composer install; the proxy must run
 #
-# URLs:  CiviCRM http://localhost:${CK_HTTP_PORT:-8080} (admin/admin)
-#        maildev :${CK_MAILDEV_PORT:-1080} · phpMyAdmin :${CK_PMA_PORT:-8081}
+# URLs:  CiviCRM http://<name>.localhost (admin/admin), <name> being `name:` below
+#        maildev http://mail.<name>.localhost · phpMyAdmin http://pma.<name>.localhost
+#        (opt-in: COMPOSE_PROFILES=pma in .docker/.env, or --profile pma)
 #
-# Host ports come from .docker/.env (gitignored; ckup writes it) so several
+# No host port is published: ckup's proxy routes the names to the services.
 # stacks can run side by side; the defaults apply when it is absent.
 #
 # Re-provision from scratch (re-seeds the profile, re-runs init.d hooks): docker compose down -v && up -d
@@ -23,6 +24,10 @@
 # called "docker" and share volumes across checkouts.
 name: herald
 
+# maildev, phpMyAdmin and the browser; civikitchen keeps their versions.
+include:
+  - docker-compose.sidecars.yml
+
 services:
   app:
     image: ${CIVIKITCHEN_IMAGE:-ghcr.io/civico-de/civikitchen:v1}
@@ -34,15 +39,20 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    ports:
-      - "${CK_HTTP_PORT:-8080}:80"
+    # ckup's proxy routes this name to the container's port 80. Every router
+    # name ends in its service's suffix, so no two stacks share one.
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME}-app.rule=Host(`${COMPOSE_PROJECT_NAME}.localhost`)
+      - traefik.http.services.${COMPOSE_PROJECT_NAME}-app.loadbalancer.server.port=80
+      - civikitchen.url=http://${COMPOSE_PROJECT_NAME}.localhost
     # The DB connection (host db, database/user/password civicrm) is the
     # image's default and matches the db service below; only what differs
     # from the defaults in docs/configuration.md needs a line here.
     environment:
       CIVICRM_AUTO_INSTALL: "1"
-      # Must match the host:port opened in the browser (asset URLs).
-      CIVIKITCHEN_SITE_URL: "http://localhost:${CK_HTTP_PORT:-8080}"
+      # Must match the address opened in the browser (asset URLs).
+      CIVIKITCHEN_SITE_URL: "http://${COMPOSE_PROJECT_NAME}.localhost"
       CIVIKITCHEN_DEMO_USER: admin
       # Dependencies, config, seed records and API users: profiles/dev/profile.json.
       CIVIKITCHEN_PROFILE: dev
@@ -81,33 +91,6 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
-
-  maildev:
-    image: maildev/maildev:2.2.1
-    ports:
-      - "${CK_MAILDEV_PORT:-1080}:1080"
-      - "${CK_SMTP_PORT:-1025}:1025"
-
-  phpmyadmin:
-    image: phpmyadmin/phpmyadmin:5.2.3
-    depends_on:
-      - db
-    ports:
-      - "${CK_PMA_PORT:-8081}:80"
-    environment:
-      PMA_HOST: db
-
-  # Headless Chrome for browser tests (Civi\Test\MinkBase), opt-in:
-  #   docker compose --profile browser up -d
-  # It shares the app's network, so it opens the site URL as your browser does
-  # and MinkBase reaches it at its default localhost:9222.
-  browser:
-    profiles: [browser]
-    image: chromedp/headless-shell:151.0.7922.109
-    network_mode: service:app
-    # Docker's default 64 MB /dev/shm makes Chrome drop script loads on
-    # asset-heavy pages (net::ERR_INSUFFICIENT_RESOURCES); the image README advises 2G.
-    shm_size: 2gb
 
 volumes:
   db-data:
