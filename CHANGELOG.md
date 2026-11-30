@@ -10,6 +10,8 @@ project uses Semantic Versioning.
 - The webhook guard blocks IPv4-mapped IPv6 addresses in hex notation (`[::ffff:7f00:1]`), which
   reached loopback, private and cloud-metadata addresses on PHP 8.2. Public addresses in that
   notation are no longer rejected on PHP 8.3 and later.
+- ntfy requests no longer follow redirects, so a redirect cannot lead a notification to an
+  internal address.
 
 ## [1.0.4] - 2026-11-24
 

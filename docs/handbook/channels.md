@@ -151,13 +151,13 @@ herald checks every URL before it sends:
 - Requests do not follow redirects, so give the final URL.
 - Without an allowed-hosts list, requests connect directly to the checked address and ignore any HTTP proxy, so a server that can reach the internet only through a proxy cannot send these webhooks.
 
-To lock delivery to known services, list their host names under Administer » Herald » Webhook allowed hosts, one per line. Saving rejects an invalid host name and any entry with `https://`, a path or a port. With cv, set `herald_webhook_allowed_hosts`, for example `["hooks.slack.com"]`. Subdomains of a listed host are allowed too. Once the list has entries, herald reaches only those hosts, and they may resolve to internal addresses.
+To lock delivery to known services, list their host names under Administer » Herald » Webhook allowed hosts, one per line. Saving rejects an invalid host name and any entry with `https://`, a path or a port. With cv, set `herald_webhook_allowed_hosts`, for example `["hooks.slack.com"]`. Subdomains of a listed host are allowed too. Once the list has entries, herald reaches only those hosts, and they may resolve to internal addresses. List only domains whose subdomains you trust: a subscriber who controls a subdomain could point it at an internal address.
 
 ![The allowed hosts for webhooks](images/hosts.png)
 
 ## ntfy
 
-The server is an account field and defaults to `https://ntfy.sh`. The token is only needed for protected topics and is sent as a bearer token. herald does not check the server against the webhook host list: it is set by an administrator, and a self-hosted ntfy often runs on an internal address.
+The server is an account field and defaults to `https://ntfy.sh`. The token is only needed for protected topics and is sent as a bearer token. herald does not check the server against the webhook host list: it is set by an administrator, and a self-hosted ntfy often runs on an internal address. Requests do not follow redirects.
 
 | Key | Meaning |
 |---|---|

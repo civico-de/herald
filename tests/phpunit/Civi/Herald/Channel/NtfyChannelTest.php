@@ -55,6 +55,24 @@ class NtfyChannelTest extends TestCase implements HeadlessInterface, HookInterfa
     $this->assertSame('alarm!', (string) $req->getBody());
   }
 
+  public function testDoesNotFollowRedirects(): void {
+    $stack = HandlerStack::create(new MockHandler([
+      new Response(302, ['Location' => 'http://127.0.0.1/internal']),
+      new Response(200, [], ''),
+    ]));
+    $stack->push(\GuzzleHttp\Middleware::history($this->capturedRequests));
+    $channel = new NtfyChannel(new Client(['handler' => $stack]));
+
+    try {
+      self::send($channel, 'alarm!', ['ntfy_topic' => 'donations']);
+      $this->fail('A redirect must not count as a delivery.');
+    }
+    catch (\CRM_Core_Exception $e) {
+      $this->assertStringContainsString('HTTP 302', $e->getMessage());
+    }
+    $this->assertCount(1, $this->capturedRequests);
+  }
+
   public function testBodyIsTheVisibleTextOfTheHtmlBody(): void {
     $channel = new NtfyChannel($this->makeMockedClient(new Response(200, [], '')));
     self::send($channel, "<b>Tom &amp; Jerry &lt;x&gt;</b>\nline 2", ['ntfy_topic' => 'donations']);

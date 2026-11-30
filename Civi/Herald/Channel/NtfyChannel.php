@@ -62,6 +62,8 @@ class NtfyChannel implements ChannelInterface {
         'headers' => $headers,
         'http_errors' => FALSE,
         'timeout' => 10,
+        // As for webhooks: a redirect could lead the POST to an internal address.
+        'allow_redirects' => FALSE,
       ]);
     }
     catch (\Throwable $e) {
