@@ -5,6 +5,8 @@ project uses Semantic Versioning.
 
 ## [Unreleased]
 
+## [1.0.5] - 2026-12-01
+
 ### Security
 
 - The webhook guard blocks IPv4-mapped IPv6 addresses in hex notation (`[::ffff:7f00:1]`), which
@@ -349,7 +351,8 @@ project uses Semantic Versioning.
 - `Herald.send` APIv4 action for other extensions.
 - Optional contribution source normalisation for digests and alerts.
 
-[Unreleased]: https://github.com/civico-de/herald/compare/v1.0.4...HEAD
+[Unreleased]: https://github.com/civico-de/herald/compare/v1.0.5...HEAD
+[1.0.5]: https://github.com/civico-de/herald/compare/v1.0.4...v1.0.5
 [1.0.4]: https://github.com/civico-de/herald/compare/v1.0.3...v1.0.4
 [1.0.3]: https://github.com/civico-de/herald/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/civico-de/herald/compare/v1.0.1...v1.0.2
