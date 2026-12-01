@@ -193,6 +193,21 @@ class WebhookChannelTest extends TestCase implements HeadlessInterface, HookInte
       'ipv6 unique local' => ['http://[fd12:3456::1]/x'],
       'ipv6 link-local' => ['http://[fe80::1]/x'],
       'ipv6 link-local upper end' => ['http://[febf::1]/x'],
+      'shared address space' => ['http://100.64.0.1/x'],
+      'shared address space upper end' => ['http://100.127.255.254/x'],
+      'benchmarking' => ['http://198.19.0.1/x'],
+      'ietf protocol assignments' => ['http://192.0.0.8/x'],
+      'documentation' => ['http://203.0.113.5/x'],
+      'multicast' => ['http://224.0.0.1/x'],
+      'nat64' => ['http://[64:ff9b::a00:1]/x'],
+      'local nat64' => ['http://[64:ff9b:1::1]/x'],
+      '6to4' => ['http://[2002:a00:1::]/x'],
+      'teredo' => ['http://[2001::1]/x'],
+      'ipv6 documentation' => ['http://[2001:db8::1]/x'],
+      'ipv6 discard' => ['http://[100::1]/x'],
+      'ipv6 site-local' => ['http://[fec0::1]/x'],
+      'ipv6 multicast' => ['http://[ff02::1]/x'],
+      'ipv4-mapped shared address space' => ['http://[::ffff:100.64.0.1]/x'],
     ];
   }
 
@@ -204,7 +219,16 @@ class WebhookChannelTest extends TestCase implements HeadlessInterface, HookInte
   }
 
   public function testPublicAddressesAreNotBlockedInAnyNotation(): void {
-    foreach (['8.8.8.8', '::ffff:8.8.8.8', '::ffff:808:808', '2001:4860:4860::8888'] as $ip) {
+    foreach ([
+      '8.8.8.8',
+      '100.63.255.255',
+      '100.128.0.1',
+      '::ffff:8.8.8.8',
+      '::ffff:808:808',
+      '2001:4860:4860::8888',
+      '2001:200::1',
+      '2a00:1450::1',
+    ] as $ip) {
       $this->assertFalse(BlockedAddress::is($ip), $ip);
     }
   }

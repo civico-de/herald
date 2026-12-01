@@ -10,6 +10,9 @@ project uses Semantic Versioning.
 - The webhook guard blocks IPv4-mapped IPv6 addresses in hex notation (`[::ffff:7f00:1]`), which
   reached loopback, private and cloud-metadata addresses on PHP 8.2. Public addresses in that
   notation are no longer rejected on PHP 8.3 and later.
+- The webhook guard also blocks the non-public special ranges PHP's filter lets through: shared address
+  space (`100.64.0.0/10`, also used by Tailscale), benchmarking, documentation, multicast, NAT64, 6to4,
+  Teredo and site-local. A webhook into such a network needs its host in `herald_webhook_allowed_hosts`.
 - ntfy requests no longer follow redirects, so a redirect cannot lead a notification to an
   internal address.
 
