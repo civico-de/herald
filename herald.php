@@ -30,6 +30,27 @@ function herald_civicrm_enable(): void {
 }
 
 /**
+ * Implements hook_civicrm_cryptoRotateKey().
+ *
+ * System.rotateKey re-encrypts the channels' secrets under the newest CRED key.
+ *
+ * @param string $tag
+ * @param \Psr\Log\LoggerInterface $log
+ */
+function herald_civicrm_cryptoRotateKey($tag, $log): void {
+  if ($tag !== 'CRED') {
+    return;
+  }
+  [$changed, $skipped] = (new \Civi\Herald\Channel\ChannelKeyRotation())->rekey();
+  foreach ($changed as $name) {
+    $log->info(sprintf('Updated herald channel "%s"', $name));
+  }
+  foreach ($skipped as $name) {
+    $log->warning(sprintf('herald channel "%s" has an unregistered type; its secrets keep their key.', $name));
+  }
+}
+
+/**
  * Implements hook_civicrm_pre().
  *
  * Snapshots pre-edit values that hook_civicrm_post can no longer see.

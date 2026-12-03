@@ -33,7 +33,7 @@ Administrieren » Herald » Kanäle listet die Kanäle mit ihrem Typ und mit den
 - den Kontofeldern des Typs, etwa dem Bot-Token;
 - Standardwerten für die Zustellfelder, etwa einer Chat-ID oder einem E-Mail-Betreff. Ein Betreff, den eine Vorlage oder ein Digest erzeugt, ersetzt den Standardbetreff. Lässt eine Zustellung ein Feld leer, gilt der Standardwert des Kanals. Standard-Empfänger wie eine Chat-ID oder eine Cc-Adresse gelten nur für direkte Zustellung; Abonnenten, Gruppenmitglieder und jede Adresse einer Adressliste bekommen eine eigene Nachricht.
 
-Tokens, Schlüssel und Header werden verschlüsselt gespeichert, mit dem Credential-Schlüssel von CiviCRM. Die Seite und `Herald.getChannels` zeigen sie nie an, nur ob einer gesetzt ist. Bleibt ein geheimes Feld beim Speichern leer, behält herald den gespeicherten Wert; das Kästchen „Gespeicherten Wert von … entfernen“ löscht ihn, sofern Sie keinen neuen Wert in das Feld eintragen.
+Tokens, Schlüssel und Header werden verschlüsselt gespeichert, mit dem Credential-Schlüssel von CiviCRM. Die Seite und `Herald.getChannels` zeigen sie nie an, nur ob einer gesetzt ist. Bleibt ein geheimes Feld beim Speichern leer, behält herald den gespeicherten Wert; das Kästchen „Gespeicherten Wert von … entfernen“ löscht ihn, sofern Sie keinen neuen Wert in das Feld eintragen. `cv api4 System.rotateKey tag=CRED` verschlüsselt sie zusammen mit den Zugangsdaten von CiviCRM selbst unter dem neuesten Credential-Schlüssel neu.
 
 Eine neue Installation hat einen Kanal, `email`. Die Einstellung „E-Mail-Kanal für Kontakte“ auf der Einstellungsseite nennt den E-Mail-Kanal, der an Kontakte ohne eigenen Kanal sendet.
 

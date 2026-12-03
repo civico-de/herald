@@ -45,6 +45,28 @@ final class ChannelSecrets {
     return $config;
   }
 
+  /**
+   * The config with its secrets re-encrypted under the newest CRED key, or NULL when none changed.
+   *
+   * @param array<string, array<string, mixed>> $schema
+   * @param array<array-key, mixed> $config
+   * @return array<array-key, mixed>|null
+   */
+  public static function rekeyed(array $schema, array $config): ?array {
+    $changed = FALSE;
+    foreach ($config as $key => $value) {
+      if (empty($schema[$key]['secret']) || !is_string($value)) {
+        continue;
+      }
+      $token = self::crypto()->rekey($value, 'CRED');
+      if (is_string($token)) {
+        $config[$key] = $token;
+        $changed = TRUE;
+      }
+    }
+    return $changed ? $config : NULL;
+  }
+
   public static function seal(#[\SensitiveParameter] mixed $value): string {
     $plain = is_array($value) ? json_encode($value, JSON_THROW_ON_ERROR) : Cast::toString($value);
     return self::crypto()->encrypt($plain, 'CRED');

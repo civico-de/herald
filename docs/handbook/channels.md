@@ -33,7 +33,7 @@ Administer » Herald » Channels lists the channels, their type and who uses the
 - the account fields of the type, such as the bot token;
 - defaults for the delivery fields, such as a chat ID or an email subject. A subject rendered from a template or digest replaces the default subject. A delivery that leaves a field empty uses the channel's default. Default recipients, such as a chat ID or a cc address, apply to direct deliveries only; subscribers, group members and each address of an address list get a message of their own.
 
-Tokens, keys and headers are stored encrypted, with CiviCRM's credential key. The screen and `Herald.getChannels` never show them, only whether one is set. Leaving a secret field empty on save keeps the stored value; the checkbox "Remove the stored value of …" clears it, unless a new value is typed into the field.
+Tokens, keys and headers are stored encrypted, with CiviCRM's credential key. The screen and `Herald.getChannels` never show them, only whether one is set. Leaving a secret field empty on save keeps the stored value; the checkbox "Remove the stored value of …" clears it, unless a new value is typed into the field. `cv api4 System.rotateKey tag=CRED` re-encrypts them under the newest credential key, together with core's own credentials.
 
 A fresh install has one channel, `email`. The setting "Contact email channel" on the settings screen names the email channel that sends to contacts who have no channel of their own.
 
