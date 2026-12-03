@@ -5,6 +5,13 @@ project uses Semantic Versioning.
 
 ## [Unreleased]
 
+## [1.0.7] - 2026-12-03
+
+### Fixed
+
+- `System.rotateKey tag=CRED` re-encrypts the channels' secrets as well. They used to stay under
+  the old key, so dropping it after a rotation broke every channel with a secret.
+
 ## [1.0.6] - 2026-12-03
 
 ### Fixed
@@ -359,7 +366,8 @@ project uses Semantic Versioning.
 - `Herald.send` APIv4 action for other extensions.
 - Optional contribution source normalisation for digests and alerts.
 
-[Unreleased]: https://github.com/civico-de/herald/compare/v1.0.6...HEAD
+[Unreleased]: https://github.com/civico-de/herald/compare/v1.0.7...HEAD
+[1.0.7]: https://github.com/civico-de/herald/compare/v1.0.6...v1.0.7
 [1.0.6]: https://github.com/civico-de/herald/compare/v1.0.5...v1.0.6
 [1.0.5]: https://github.com/civico-de/herald/compare/v1.0.4...v1.0.5
 [1.0.4]: https://github.com/civico-de/herald/compare/v1.0.3...v1.0.4
