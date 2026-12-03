@@ -71,7 +71,7 @@ herald bringt drei eigene Checks auf die Statusseite:
 
 | Check | Stufe | Meldet, wenn |
 |---|---|---|
-| herald_buffer_backlog | error | Meldungen, die auf das Sammeln warten, älter sind als das Dreifache ihres Fensters. Der Job zum Leeren des Puffers stellt nicht zu. |
+| herald_buffer_backlog | error | Meldungen waren vor dem letzten abgeschlossenen Lauf des Jobs zum Leeren des Puffers fällig und warten noch. Der Job stellt nicht zu. Eine Meldung, die auf den nächsten Lauf wartet, gilt nicht als Rückstau. |
 | herald_buffer_dead_letter | warning | Der Puffer [geparkte Meldungen](delivery.md#geparkte-meldungen) enthält. |
 | herald_digest_jobs | error | ein aktiver geplanter Job von Herald.notifyDigest keinen Digest nennt, einen, den es nicht gibt, oder ein Topic, das die Zustellung keinem Kanal zuordnen kann. Ein solcher Job scheitert, bevor er seine Empfänger benachrichtigen kann. |
 

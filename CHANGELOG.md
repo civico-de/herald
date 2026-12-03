@@ -5,6 +5,14 @@ project uses Semantic Versioning.
 
 ## [Unreleased]
 
+## [1.0.6] - 2026-12-03
+
+### Fixed
+
+- `herald_buffer_backlog` counts an alert only when it was due before the flush job's last finished
+  run. With the cron every ten minutes and the default one-minute window, every alert used to raise
+  the error while it waited for the next run.
+
 ## [1.0.5] - 2026-12-01
 
 ### Security
@@ -351,7 +359,8 @@ project uses Semantic Versioning.
 - `Herald.send` APIv4 action for other extensions.
 - Optional contribution source normalisation for digests and alerts.
 
-[Unreleased]: https://github.com/civico-de/herald/compare/v1.0.5...HEAD
+[Unreleased]: https://github.com/civico-de/herald/compare/v1.0.6...HEAD
+[1.0.6]: https://github.com/civico-de/herald/compare/v1.0.5...v1.0.6
 [1.0.5]: https://github.com/civico-de/herald/compare/v1.0.4...v1.0.5
 [1.0.4]: https://github.com/civico-de/herald/compare/v1.0.3...v1.0.4
 [1.0.3]: https://github.com/civico-de/herald/compare/v1.0.2...v1.0.3

@@ -32,6 +32,26 @@ class BufferChecksTest extends TestCase implements HeadlessInterface, Transactio
     parent::setUp();
     \CRM_Core_DAO::executeQuery('DELETE FROM civicrm_herald_buffer');
     $this->buffer = new AlertBuffer();
+    $this->flushRan(1);
+  }
+
+  /** The flush job's last run started $minutesAgo and finished, or is still running. */
+  private function flushRan(int $minutesAgo, bool $finished = TRUE, bool $active = TRUE): void {
+    \CRM_Core_DAO::executeQuery(
+      "UPDATE civicrm_job SET is_active = %2,
+         last_run = DATE_SUB(NOW(), INTERVAL %1 MINUTE),
+         last_run_end = IF(%3, DATE_SUB(NOW(), INTERVAL %1 MINUTE), NULL)
+       WHERE api_entity = 'Job' AND api_action = 'herald_buffer_flush'",
+      [1 => [$minutesAgo, 'Integer'], 2 => [(int) $active, 'Integer'], 3 => [(int) $finished, 'Integer']],
+    );
+  }
+
+  private function bufferAged(int $minutes, int $window): void {
+    $this->buffer->add(self::GROUP, $window, 'alert body', ['channel' => 'telegram']);
+    \CRM_Core_DAO::executeQuery(
+      'UPDATE civicrm_herald_buffer SET created_date = DATE_SUB(NOW(), INTERVAL %2 MINUTE) WHERE group_hash = %1',
+      [1 => [self::GROUP, 'String'], 2 => [$minutes, 'Integer']],
+    );
   }
 
   /**
@@ -63,6 +83,32 @@ class BufferChecksTest extends TestCase implements HeadlessInterface, Transactio
   public function testFreshAlertInsideItsWindowIsNoBacklog(): void {
     $this->buffer->add(self::GROUP, 5, 'alert body', ['channel' => 'telegram']);
     $this->assertSame([], $this->messages());
+  }
+
+  // Fleet case: cron every ten minutes, window one minute. An alert buffered after the
+  // last flush waits for the next one and must not read as a stuck pipeline.
+  public function testAlertWaitingForTheNextFlushRunIsNoBacklog(): void {
+    $this->flushRan(9);
+    $this->bufferAged(8, 1);
+    $this->assertSame([], $this->messages());
+  }
+
+  public function testAlertDueBeforeAFinishedFlushIsABacklog(): void {
+    $this->flushRan(2);
+    $this->bufferAged(8, 1);
+    $this->assertSame([BufferChecks::BACKLOG], array_keys($this->messages()));
+  }
+
+  public function testAFlushRunInProgressIsNoBacklog(): void {
+    $this->flushRan(0, finished: FALSE);
+    $this->bufferAged(8, 1);
+    $this->assertSame([], $this->messages());
+  }
+
+  public function testWithoutAnActiveFlushJobEveryDueAlertIsABacklog(): void {
+    $this->flushRan(1, active: FALSE);
+    $this->bufferAged(2, 1);
+    $this->assertSame([BufferChecks::BACKLOG], array_keys($this->messages()));
   }
 
   public function testOverdueAlertIsABacklogError(): void {

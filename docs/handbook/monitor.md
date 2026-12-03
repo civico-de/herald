@@ -71,7 +71,7 @@ herald contributes three checks of its own to the status page:
 
 | Check | Severity | Reported when |
 |---|---|---|
-| herald_buffer_backlog | error | Alerts waiting for aggregation are older than three times their window. The flush job is not delivering. |
+| herald_buffer_backlog | error | Alerts were due before the flush job's last finished run and are still waiting. The flush job is not delivering. An alert waiting for the next run is no backlog. |
 | herald_buffer_dead_letter | warning | The buffer holds [parked alerts](delivery.md#parked-alerts). |
 | herald_digest_jobs | error | An active scheduled job of Herald.notifyDigest names no digest, one that does not exist, or a topic that delivery cannot resolve to a channel. Such a job fails before it can tell its recipients. |
 

@@ -2738,8 +2738,8 @@ msgid "Herald: check failed"
 msgstr "Herald: Prüfung fehlgeschlagen"
 
 #: Civi/Herald/Buffer/BufferChecks.php
-msgid "%1 buffered alert(s) are older than three times their window. The job \"Herald: Flush alert aggregation buffer\" is not delivering them."
-msgstr "%1 gepufferte Meldung(en) sind älter als das Dreifache ihres Fensters. Der Job „Herald: Sammelpuffer für Meldungen leeren“ stellt sie nicht zu."
+msgid "%1 buffered alert(s) were due before the last run of the job \"Herald: Flush alert aggregation buffer\" and are still waiting. The job is not delivering them."
+msgstr "%1 gepufferte Meldung(en) waren vor dem letzten Lauf des Jobs „Herald: Sammelpuffer für Meldungen leeren“ fällig und warten noch. Der Job stellt sie nicht zu."
 
 #: Civi/Herald/Buffer/BufferChecks.php
 msgid "Herald: buffered alerts not delivered"
