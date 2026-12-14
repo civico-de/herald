@@ -122,7 +122,7 @@ class NotifyDigestDailyTest extends TestCase implements HeadlessInterface, HookI
   }
 
   /**
-   * @param array<string, mixed> $params sendHour, daily, skipEmpty
+   * @param array<string, mixed> $params sendHour, daily, skipEmpty, onlyEmpty
    * @param array<string, mixed> $delivery
    * @return array<string, mixed>
    */
@@ -133,6 +133,7 @@ class NotifyDigestDailyTest extends TestCase implements HeadlessInterface, HookI
       ->setSendHour($params['sendHour'] ?? NULL)
       ->setDaily($params['daily'] ?? FALSE)
       ->setSkipEmpty($params['skipEmpty'] ?? FALSE)
+      ->setOnlyEmpty($params['onlyEmpty'] ?? FALSE)
       ->execute()
       ->single();
   }
@@ -295,6 +296,46 @@ class NotifyDigestDailyTest extends TestCase implements HeadlessInterface, HookI
 
     self::assertSame('sent', $this->notify(['skipEmpty' => TRUE])['mode']);
     self::assertCount(1, self::spooledTo());
+  }
+
+  public function testOnlyEmptySendsWhenEverySearchIsEmpty(): void {
+    $this->digest(['empty', 'empty']);
+
+    self::assertSame('sent', $this->notify(['onlyEmpty' => TRUE])['mode']);
+    self::assertCount(1, self::spooledTo());
+  }
+
+  /**
+   * @dataProvider digestsWithSomethingToReport
+   * @param list<string> $sources
+   */
+  public function testOnlyEmptyStaysQuietWhenThereIsSomethingToReport(array $sources): void {
+    $this->digest($sources);
+
+    self::assertSame(
+      ['mode' => 'skipped', 'empty' => FALSE, 'sources' => count($sources)],
+      $this->notify(['onlyEmpty' => TRUE]),
+    );
+    self::assertSame([], self::spooledTo());
+  }
+
+  public function testOnlyEmptyDecidesADayOnce(): void {
+    $this->digest(['filled']);
+    $this->setClock('2030-01-07 09:00:00');
+    self::assertSame('skipped', $this->notify(['sendHour' => 8, 'daily' => TRUE, 'onlyEmpty' => TRUE])['mode']);
+    $this->setClock('2030-01-07 10:00:00');
+
+    $result = $this->notify(['sendHour' => 8, 'daily' => TRUE, 'onlyEmpty' => TRUE]);
+
+    self::assertSame(['mode' => 'skipped', 'sent_on' => '2030-01-07'], $result);
+    self::assertSame([], self::spooledTo());
+  }
+
+  public function testSkipEmptyAndOnlyEmptyAreRejectedTogether(): void {
+    $this->digest();
+    $this->expectException(\CRM_Core_Exception::class);
+    $this->expectExceptionMessage('herald: skipEmpty and onlyEmpty exclude each other');
+    $this->notify(['skipEmpty' => TRUE, 'onlyEmpty' => TRUE]);
   }
 
   public function testWithoutDailyTheSendHourIsTheOnlyHour(): void {

@@ -113,7 +113,7 @@ The entity `Herald` offers these actions. The actions need the permission "admin
 | send | channel, message, subject, format, config, aggregateMinutes | Delivers a finished message through one configured channel, named in `channel`. This is the entry point for other extensions. The result lists `unknown_config_keys` and says whether the message was `sent` or `buffered` for the [aggregation window](delivery.md#aggregation). |
 | publish | topic, message or template with vars, format, amount, aggregateMinutes | Delivers through the topic's entry in `herald_topics`, see [Topics](delivery.md#topics). |
 | notify | actionParams, triggerContext | What "Send notification" calls. |
-| notifyDigest | digest, actionParams, sendHour, daily, skipEmpty | What "Send digest" calls, and scripts, see [Sending a digest](digests.md#sending-a-digest). |
+| notifyDigest | digest, actionParams, sendHour, daily, skipEmpty, onlyEmpty | What "Send digest" calls, and scripts, see [Sending a digest](digests.md#sending-a-digest). |
 | checkSchedule | ruleId, schedule | What "Herald: Schedule" calls. Returns `due`, `slot`, `last_run` and `not_before`. |
 | checkFieldTransition | entity, entityId, field, fromOperator, fromValue, toOperator, toValue, before, after | What "Field transition" calls. `before` and `after` take the values of one edit as `{"value": …}`; without `before` it uses the snapshot of the current request, without `after` the stored record. Returns `matched`. |
 | getChannelTypes | type, optional | Lists the channel types and the keys they accept, with scope, secret and recipient flags. |

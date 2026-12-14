@@ -86,3 +86,13 @@ Both use "Herald: Send notification (generic)".
 The registration, cancellation, membership and newsletter templates show the contact as a masked name such as "Ja** Do*", and the newsletter template adds a masked email address, see [Trigger variables](reference.md#trigger-variables). That is enough to recognise a signup or spot spam in a group chat without revealing who it is.
 
 Signups arrive in bursts after a mailing or an import. An aggregation window of 5 to 15 minutes keeps the chat readable.
+
+## When something stops happening
+
+A digest with `onlyEmpty` reports silence: no newsletter signup, no donation, no registration for some days.
+
+1. Build a search for what should keep happening, limited to the period, such as Subscription History with status Added, the newsletter group and a date in the last 3 days. Give it a table display. Do not group or count, or the search always has a row.
+2. Create a digest with that display as its only source. The text says what is missing, for example "No newsletter signup for 3 days".
+3. Add a scheduled job `Herald.notifyDigest`, set to Always, with `"sendHour": 9, "daily": true, "onlyEmpty": true` and the digest's topic in `actionParams`.
+
+Each morning the job looks once. If the search is empty, the alert goes out. The next day it looks again, so the alert repeats daily until something arrives.

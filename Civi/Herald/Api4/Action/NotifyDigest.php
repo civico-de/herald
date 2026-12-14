@@ -26,6 +26,7 @@ use CRM_Herald_ExtensionUtil as E;
  * @method $this setSendHour(?int $sendHour)
  * @method $this setDaily(bool $daily)
  * @method $this setSkipEmpty(bool $skipEmpty)
+ * @method $this setOnlyEmpty(bool $onlyEmpty)
  */
 class NotifyDigest extends AbstractScheduledJob {
 
@@ -68,7 +69,18 @@ class NotifyDigest extends AbstractScheduledJob {
    */
   protected bool $skipEmpty = FALSE;
 
+  /**
+   * Send only when every source is a search display without rows: an alert that
+   * something stopped happening, such as no signups for three days.
+   *
+   * @var bool
+   */
+  protected bool $onlyEmpty = FALSE;
+
   public function _run(Result $result): void {
+    if ($this->skipEmpty && $this->onlyEmpty) {
+      throw new \CRM_Core_Exception('herald: skipEmpty and onlyEmpty exclude each other');
+    }
     $skipped = $this->daily
       ? SendWindow::dailyFromHour(
         $this->sendHour ?? throw new \CRM_Core_Exception('herald: daily needs a sendHour'),
@@ -91,8 +103,13 @@ class NotifyDigest extends AbstractScheduledJob {
       $title = $digest['title'];
       $composer = new Composer();
       $values = $composer->values($digest);
-      if ($this->skipEmpty && NothingToReport::in($digest, $values)) {
+      $empty = NothingToReport::in($digest, $values);
+      if ($this->skipEmpty && $empty) {
         $result[] = ['mode' => 'skipped', 'empty' => TRUE, 'sources' => count($digest['sources'])];
+        return;
+      }
+      if ($this->onlyEmpty && !$empty) {
+        $result[] = ['mode' => 'skipped', 'empty' => FALSE, 'sources' => count($digest['sources'])];
         return;
       }
       $message = $composer->render($digest, $values);

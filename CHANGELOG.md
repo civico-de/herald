@@ -5,6 +5,10 @@ project uses Semantic Versioning.
 
 ## [Unreleased]
 
+### Added
+
+- `Herald.notifyDigest` takes `onlyEmpty`: the digest goes out only when every search source is empty, an alert that something stopped happening. A recipe shows it for newsletter signups.
+
 ## [1.0.7] - 2026-12-03
 
 ### Fixed

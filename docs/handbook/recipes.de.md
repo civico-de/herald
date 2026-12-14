@@ -88,3 +88,13 @@ Beide verwenden „Herald: Send notification (generic)“.
 Die Vorlagen für Registrierung, Stornierung, Mitgliedschaft und Newsletter zeigen den Kontakt mit maskiertem Namen, etwa „Ja** Do*“, die Newsletter-Vorlage zusätzlich mit maskierter E-Mail-Adresse, siehe [Triggervariablen](reference.md#triggervariablen). Das reicht, um in einem Gruppenchat eine Anmeldung zu erkennen oder Spam zu bemerken, ohne preiszugeben, um wen es sich handelt.
 
 Anmeldungen kommen nach einem Mailing oder einem Import gehäuft. Ein Sammelfenster von 5 bis 15 Minuten hält den Chat lesbar.
+
+## Wenn etwas ausbleibt
+
+Ein Report mit `onlyEmpty` meldet Stille: einige Tage keine Newsletter-Anmeldung, keine Spende, keine Anmeldung zu einer Veranstaltung.
+
+1. Legen Sie eine Suche für das an, was weiter passieren sollte, begrenzt auf den Zeitraum, etwa Subscription History mit Status Added, der Newsletter-Gruppe und einem Datum in den letzten 3 Tagen. Geben Sie ihr eine Tabellenanzeige. Gruppieren oder zählen Sie nicht, sonst hat die Suche immer eine Zeile.
+2. Legen Sie einen Report mit dieser Anzeige als einziger Quelle an. Der Text sagt, was fehlt, zum Beispiel „Seit 3 Tagen keine Newsletter-Anmeldung“.
+3. Legen Sie einen geplanten Job `Herald.notifyDigest` an, auf Always gestellt, mit `"sendHour": 9, "daily": true, "onlyEmpty": true` und dem Topic des Reports in `actionParams`.
+
+Jeden Morgen schaut der Job einmal nach. Ist die Suche leer, geht der Alarm hinaus. Am nächsten Tag schaut er wieder, er wiederholt sich also täglich, bis wieder etwas ankommt.
