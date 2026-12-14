@@ -75,8 +75,13 @@ class ParticipantVarsTest extends TestCase implements HeadlessInterface, HookInt
       ->execute()
       ->single()['id'];
 
+    $cancelled = \CRM_Core_PseudoConstant::getKey('CRM_Event_BAO_Participant', 'status_id', 'Cancelled');
+
     // A status-only update: the post hook carries the id and the written field.
-    $vars = ContextVars::build(['contact_id' => 0, 'Participant' => ['id' => $participantId, 'status_id' => 4]]);
+    $vars = ContextVars::build([
+      'contact_id' => 0,
+      'Participant' => ['id' => $participantId, 'status_id' => $cancelled],
+    ]);
 
     $this->assertSame($contactId, $vars['contact']['id']);
     $this->assertSame('Workshop B', $vars['event']['title']);
@@ -104,8 +109,13 @@ class ParticipantVarsTest extends TestCase implements HeadlessInterface, HookInt
       ->execute()
       ->single()['id'];
 
+    $cancelled = \CRM_Core_PseudoConstant::getKey('CRM_Event_BAO_Participant', 'status_id', 'Cancelled');
+
     // Fetching by id skips APIv4's is_test = 0 default, so test registrations complete too.
-    $vars = ContextVars::build(['contact_id' => 0, 'Participant' => ['id' => $participantId, 'status_id' => 4]]);
+    $vars = ContextVars::build([
+      'contact_id' => 0,
+      'Participant' => ['id' => $participantId, 'status_id' => $cancelled],
+    ]);
 
     $this->assertSame($contactId, $vars['contact']['id']);
     $this->assertSame('Workshop C', $vars['event']['title']);

@@ -41,7 +41,7 @@ class CRM_Herald_CivirulesAdapter_Condition_FieldTransitionConditionTest extends
       ->first()['id'];
     return (int) \Civi\Api4\Contribution::create(checkPermissions: FALSE)
       ->addValue('contact_id', $contactId)
-      ->addValue('financial_type_id', 1)
+      ->addValue('financial_type_id:name', 'Donation')
       ->addValue('total_amount', 10)
       ->addValue('contribution_status_id', $statusId)
       ->execute()

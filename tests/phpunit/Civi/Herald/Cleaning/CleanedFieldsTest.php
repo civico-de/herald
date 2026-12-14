@@ -176,7 +176,7 @@ class CleanedFieldsTest extends AdminTestCase {
     return (int) Contribution::create(FALSE)
       ->setValues([
         'contact_id' => $this->contact,
-        'financial_type_id' => 1,
+        'financial_type_id:name' => 'Donation',
         'total_amount' => 10,
         'source' => $source,
         'receive_date' => 'now',

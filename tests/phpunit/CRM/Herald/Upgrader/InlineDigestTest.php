@@ -293,10 +293,14 @@ class CRM_Herald_Upgrader_InlineDigestTest extends TestCase implements HeadlessI
       ->setValues(['title' => 'Spring', 'name' => 'herald_test_spring', 'goal_revenue' => 1000, 'is_active' => TRUE])
       ->execute()
       ->single()['id'];
+    $donation = (int) \Civi\Api4\FinancialType::get(checkPermissions: FALSE)
+      ->addWhere('name', '=', 'Donation')
+      ->execute()
+      ->single()['id'];
     CRM_Herald_Upgrader_InlineDigest::extract(
       [
         'campaign_id' => (string) $campaign,
-        'financial_type_id' => 1,
+        'financial_type_id' => $donation,
         'source_pattern' => ' Bank%',
         'bucket_edges' => '["0", "10", "100.5"]',
       ],
@@ -305,7 +309,7 @@ class CRM_Herald_Upgrader_InlineDigestTest extends TestCase implements HeadlessI
     );
 
     $stored = $this->stored('old_filters');
-    $filters = [['campaign_id', '=', $campaign], ['financial_type_id', '=', 1], ['source', 'LIKE', ' Bank%']];
+    $filters = [['campaign_id', '=', $campaign], ['financial_type_id', '=', $donation], ['source', 'LIKE', ' Bank%']];
     self::assertSame(
       [...self::completed('receive_date', ['receive_date', '=', 'previous.day']), ...$filters],
       $stored['sources']['block1'],
