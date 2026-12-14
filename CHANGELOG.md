@@ -5,6 +5,8 @@ project uses Semantic Versioning.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-14
+
 ### Added
 
 - `Herald.notifyDigest` takes `onlyEmpty`: the digest goes out only when every search source is empty, an alert that something stopped happening. A recipe shows it for newsletter signups.
@@ -370,7 +372,8 @@ project uses Semantic Versioning.
 - `Herald.send` APIv4 action for other extensions.
 - Optional contribution source normalisation for digests and alerts.
 
-[Unreleased]: https://github.com/civico-de/herald/compare/v1.0.7...HEAD
+[Unreleased]: https://github.com/civico-de/herald/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/civico-de/herald/compare/v1.0.7...v1.1.0
 [1.0.7]: https://github.com/civico-de/herald/compare/v1.0.6...v1.0.7
 [1.0.6]: https://github.com/civico-de/herald/compare/v1.0.5...v1.0.6
 [1.0.5]: https://github.com/civico-de/herald/compare/v1.0.4...v1.0.5
