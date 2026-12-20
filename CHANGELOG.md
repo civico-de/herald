@@ -5,6 +5,8 @@ project uses Semantic Versioning.
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-20
+
 ### Fixed
 
 - herald broke SearchKit, FormBuilder and the API Explorer for users without `administer CiviCRM`: "New Search" stayed blank, FormBuilder showed "Authorization failed". Describing the digest and buffered-alert entities (`getFields`, `getActions`) now needs only `access CiviCRM`; their records still need `administer CiviCRM`.
@@ -376,7 +378,8 @@ project uses Semantic Versioning.
 - `Herald.send` APIv4 action for other extensions.
 - Optional contribution source normalisation for digests and alerts.
 
-[Unreleased]: https://github.com/civico-de/herald/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/civico-de/herald/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/civico-de/herald/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/civico-de/herald/compare/v1.0.7...v1.1.0
 [1.0.7]: https://github.com/civico-de/herald/compare/v1.0.6...v1.0.7
 [1.0.6]: https://github.com/civico-de/herald/compare/v1.0.5...v1.0.6
