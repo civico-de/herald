@@ -88,10 +88,11 @@ class BufferedAlertEntityTest extends TestCase implements HeadlessInterface, Tra
       foreach (['HeraldBufferedAlert', 'HeraldDigest', 'HeraldDigestSource'] as $entity) {
         try {
           civicrm_api4($entity, 'get');
-          self::fail("$entity.get was not denied");
+          self::fail("{$entity}.get was not denied");
         }
         catch (\Civi\API\Exception\UnauthorizedException) {
           // Describing an entity opens none of its data.
+          $this->addToAssertionCount(1);
         }
       }
     }
