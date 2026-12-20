@@ -17,7 +17,7 @@ final class HeraldDigestSource extends Generic\DAOEntity {
    */
   public static function permissions(): array {
     return [
-      'meta' => ['administer CiviCRM'],
+      'meta' => ['access CiviCRM'],
       'default' => ['administer CiviCRM'],
     ];
   }

@@ -57,7 +57,6 @@ class BufferedAlertEntityTest extends TestCase implements HeadlessInterface, Tra
     $permissions->permissions = ['access CiviCRM'];
     try {
       $this->assertDenied(static fn () => HeraldBufferedAlert::get()->execute());
-      $this->assertDenied(static fn () => HeraldBufferedAlert::getFields()->execute());
       $this->assertDenied(
         static fn () => SearchDisplay::run()
           ->setSavedSearch('Herald_Parked_Alerts')
@@ -70,6 +69,34 @@ class BufferedAlertEntityTest extends TestCase implements HeadlessInterface, Tra
     }
     finally {
       $permissions->permissions = $saved;
+    }
+  }
+
+  /**
+   * The API Explorer and SearchKit describe the entities with the user's own
+   * permissions, and one refusal fails the whole page.
+   */
+  public function testEveryCivicrmUserMayDescribeTheEntities(): void {
+    $permissionClass = \CRM_Core_Config::singleton()->userPermissionClass;
+    $saved = $permissionClass->permissions;
+    $permissionClass->permissions = ['access CiviCRM'];
+    try {
+      foreach (['Herald', 'HeraldBufferedAlert', 'HeraldDigest', 'HeraldDigestSource'] as $entity) {
+        self::assertNotEmpty(civicrm_api4($entity, 'getActions')->getArrayCopy(), $entity);
+        civicrm_api4($entity, 'getFields');
+      }
+      foreach (['HeraldBufferedAlert', 'HeraldDigest', 'HeraldDigestSource'] as $entity) {
+        try {
+          civicrm_api4($entity, 'get');
+          self::fail("$entity.get was not denied");
+        }
+        catch (\Civi\API\Exception\UnauthorizedException) {
+          // Describing an entity opens none of its data.
+        }
+      }
+    }
+    finally {
+      $permissionClass->permissions = $saved;
     }
   }
 

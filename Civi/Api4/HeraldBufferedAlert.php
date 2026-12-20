@@ -71,7 +71,7 @@ final class HeraldBufferedAlert extends Generic\AbstractEntity {
     // Only herald's own code writes rows, with checkPermissions off.
     $internal = [\CRM_Core_Permission::ALWAYS_DENY_PERMISSION];
     return [
-      'meta' => ['administer CiviCRM'],
+      'meta' => ['access CiviCRM'],
       'default' => ['administer CiviCRM'],
       'update' => $internal,
       'delete' => $internal,

@@ -5,6 +5,10 @@ project uses Semantic Versioning.
 
 ## [Unreleased]
 
+### Fixed
+
+- herald broke SearchKit, FormBuilder and the API Explorer for users without `administer CiviCRM`: "New Search" stayed blank, FormBuilder showed "Authorization failed". Describing the digest and buffered-alert entities (`getFields`, `getActions`) now needs only `access CiviCRM`; their records still need `administer CiviCRM`.
+
 ## [1.1.0] - 2026-12-14
 
 ### Added
