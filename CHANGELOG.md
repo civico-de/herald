@@ -5,6 +5,17 @@ project uses Semantic Versioning.
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-30
+
+### Fixed
+
+- Telegram messages count literal ampersands and character references correctly when shortening formatted text.
+
+### Security
+
+- The ntfy channel validates topic names when saving and sending notifications. Use 1–64 ASCII letters, digits, underscores or hyphens.
+- CiviRules displays field transition values as plain text in rule summaries.
+
 ## [1.1.1] - 2026-12-20
 
 ### Fixed
@@ -378,7 +389,8 @@ project uses Semantic Versioning.
 - `Herald.send` APIv4 action for other extensions.
 - Optional contribution source normalisation for digests and alerts.
 
-[Unreleased]: https://github.com/civico-de/herald/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/civico-de/herald/compare/v1.1.2...HEAD
+[1.1.2]: https://github.com/civico-de/herald/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/civico-de/herald/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/civico-de/herald/compare/v1.0.7...v1.1.0
 [1.0.7]: https://github.com/civico-de/herald/compare/v1.0.6...v1.0.7
