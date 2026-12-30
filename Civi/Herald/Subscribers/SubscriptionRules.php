@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace Civi\Herald\Subscribers;
 
+use Civi\Herald\Channel\NtfyChannel;
 use Civi\Herald\Channel\WebhookChannel;
 use Civi\Herald\Vendor\Civico\Stdlib\Cast;
 use CRM_Herald_ExtensionUtil as E;
@@ -43,6 +44,9 @@ final class SubscriptionRules {
     }
     if ($recipient === '') {
       return E::ts('This channel needs a recipient.');
+    }
+    if ($type === 'ntfy' && !NtfyChannel::validTopic($recipient)) {
+      return E::ts('Enter an ntfy topic of 1–64 letters (A–Z, a–z), digits, underscores or hyphens.');
     }
     return $type === 'webhook' ? WebhookChannel::violation($recipient) : NULL;
   }

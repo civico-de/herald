@@ -65,13 +65,14 @@ if (class_exists('CRM_Civirules_Condition')) {
         return '(not configured)';
       }
       $side = static fn (string $op, string $value): string => $op === '' ? '*' : trim($op . ' ' . $value);
-      return sprintf(
+      $summary = sprintf(
         '%s.%s: %s → %s',
         $entity,
         $field,
         $side($params['from_operator'], $params['from_value']),
         $side($params['to_operator'], $params['to_value']),
       );
+      return htmlspecialchars($summary, ENT_QUOTES | ENT_HTML5, 'UTF-8');
     }
 
     /**

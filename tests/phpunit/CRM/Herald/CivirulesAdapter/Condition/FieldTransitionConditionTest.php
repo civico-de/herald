@@ -380,4 +380,14 @@ class CRM_Herald_CivirulesAdapter_Condition_FieldTransitionConditionTest extends
     );
   }
 
+  public function testConditionSummaryEscapesHtml(): void {
+    $condition = $this->condition([
+      'entity' => 'Contact',
+      'field' => 'last_name',
+      'to_operator' => '=',
+      'to_value' => '<b>test</b>',
+    ]);
+    self::assertStringContainsString('&lt;b&gt;test&lt;/b&gt;', $condition->userFriendlyConditionParams());
+  }
+
 }

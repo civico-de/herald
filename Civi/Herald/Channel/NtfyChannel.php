@@ -33,6 +33,10 @@ class NtfyChannel implements ChannelInterface {
     $this->httpClient = $httpClient;
   }
 
+  public static function validTopic(string $topic): bool {
+    return preg_match('/\A[A-Za-z0-9_-]{1,64}\z/', $topic) === 1;
+  }
+
   public function getKey(): string {
     return 'ntfy';
   }
@@ -42,12 +46,15 @@ class NtfyChannel implements ChannelInterface {
    */
   public function send(string $renderedBody, array $config): void {
     $topic = $config['ntfy_topic'] ?? '';
-    if (empty($topic)) {
+    if ($topic === '') {
       throw new \CRM_Core_Exception('herald: no ntfy_topic, neither on the delivery nor on the channel.');
     }
 
+    if (!is_string($topic) || !self::validTopic($topic)) {
+      throw new \CRM_Core_Exception('herald: invalid ntfy_topic.');
+    }
     $server = Cast::toString($config['ntfy_server'] ?? '' ?: 'https://ntfy.sh');
-    $url = rtrim($server, '/') . '/' . ltrim(Cast::toString($topic), '/');
+    $url = rtrim($server, '/') . '/' . rawurlencode($topic);
 
     $headers = self::buildHeaders($config);
     $token = Cast::toString($config['ntfy_token'] ?? '');

@@ -151,4 +151,18 @@ class NtfyChannelTest extends TestCase implements HeadlessInterface, HookInterfa
     $this->assertArrayNotHasKey('X-Tags', $h);
   }
 
+  public function testRejectsInvalidTopicsBeforeSending(): void {
+    $channel = new NtfyChannel($this->makeMockedClient(new Response(200)));
+    foreach (['../other', 'alerts?x', 'a#b', str_repeat('a', 65)] as $topic) {
+      try {
+        self::send($channel, 'hello', ['ntfy_topic' => $topic]);
+        self::fail('Invalid topic accepted');
+      }
+      catch (\CRM_Core_Exception $e) {
+        self::assertStringContainsString('ntfy_topic', $e->getMessage());
+      }
+    }
+    self::assertSame([], $this->capturedRequests);
+  }
+
 }

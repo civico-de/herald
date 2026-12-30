@@ -163,7 +163,7 @@ The server is an account field and defaults to `https://ntfy.sh`. The token is o
 |---|---|
 | `ntfy_server` | Account: the server. |
 | `ntfy_token` | Account: access token for protected topics. |
-| `ntfy_topic` | Topic. Empty uses the channel's default. |
+| `ntfy_topic` | Use 1–64 ASCII letters, digits, hyphens or underscores. Empty uses the channel's default. |
 | `ntfy_title` | Notification title. Without it, the subject of the template or digest. |
 | `ntfy_priority` | 1 for the lowest to 5 for the highest, or one of ntfy's priority names. |
 | `ntfy_tags` | Comma-separated tags. Emoji tag names show as emoji. |

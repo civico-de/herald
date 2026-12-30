@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
  */
 class SubscriptionRulesTest extends TestCase {
 
-  private const TYPES = ['ops_bot' => 'telegram', 'mail' => 'email', 'push' => 'pushover'];
+  private const TYPES = ['ops_bot' => 'telegram', 'mail' => 'email', 'push' => 'pushover', 'ntfy' => 'ntfy'];
 
   /**
    * @param array<string, mixed> $values Field name => submitted value
@@ -75,6 +75,11 @@ class SubscriptionRulesTest extends TestCase {
       ['custom_source_entity_type_-1'],
       self::errors($row + ['source_entity_type' => '', 'source_entity_id' => '42']),
     );
+  }
+
+  public function testNtfyTopicMustBeASingleName(): void {
+    self::assertSame([], self::errors(['channel' => 'ntfy', 'recipient' => 'topic_1-x']));
+    self::assertSame(['custom_recipient_-1'], self::errors(['channel' => 'ntfy', 'recipient' => 'a/b']));
   }
 
 }

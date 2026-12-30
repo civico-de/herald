@@ -163,7 +163,7 @@ Der Server ist ein Kontofeld und standardmäßig `https://ntfy.sh`. Das Token is
 |---|---|
 | `ntfy_server` | Konto: der Server. |
 | `ntfy_token` | Konto: Zugriffstoken für geschützte Topics. |
-| `ntfy_topic` | Topic. Ohne Angabe gilt der Standardwert des Kanals. |
+| `ntfy_topic` | Erlaubt sind 1–64 Zeichen aus A–Z, a–z, 0–9, Bindestrich und Unterstrich. Ohne Angabe gilt der Standardwert des Kanals. |
 | `ntfy_title` | Titel der Benachrichtigung. Ohne ihn der Betreff der Vorlage oder des Reports. |
 | `ntfy_priority` | 1 für die niedrigste bis 5 für die höchste Priorität, oder einer der Prioritätsnamen von ntfy. |
 | `ntfy_tags` | Kommagetrennte Tags. Emoji-Tag-Namen erscheinen als Emoji. |

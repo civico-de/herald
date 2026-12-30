@@ -254,4 +254,10 @@ class TelegramChannelTest extends TestCase implements HeadlessInterface, HookInt
     $this->assertTrue($body['disable_web_page_preview']);
   }
 
+  public function testHtmlPrefixMeasuresTextAndEntitiesInUtf16(): void {
+    self::assertSame('&ab', HtmlPrefix::cut('&abcdef', 3));
+    self::assertSame('&amp;a', HtmlPrefix::cut('&amp;abc', 2));
+    self::assertSame('', HtmlPrefix::cut('&#128512;', 1));
+  }
+
 }
